@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Future Entrepreneur AI Dashboard</title>
+    <style>
+        /* Global Styles */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #020617 0%, #0f172a 100%);
+            color: #e2e8f0;
+            min-height: 100vh;
+            transition: all 0.3s ease;
+        }
+
+        body.arabic {
+            font-family: 'Cairo', sans-serif;
+            direction: rtl;
+        }
+
+        /* Header */
+        header {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(34, 197, 94, 0.2);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #22c55e;
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .toggle-label {
+            font-size: 0.9rem;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background: #374151;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .toggle-switch.active {
+            background: #22c55e;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(26px);
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Glassmorphism Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            color: #22c55e;
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        .card h3 {
+            color: #3b82f6;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Chatbot */
+        .chatbot {
+            display: flex;
+            flex-direction: column;
+            height: 400px;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            padding: 0.5rem;
+            border-radius: 8px;
+        }
+
+        .message.user {
+            background: #22c55e;
+            align-self: flex-end;
+        }
+
+        .message.bot {
+            background: #3b82f6;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
+
+        .chat-input button {
+            padding: 0.5rem 1rem;
+            background: #22c55e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* AI Analyzer */
+        .analyzer {
+            text-align: center;
+        }
+
+        .analyzer input {
+            width: 100%;
+            padding: 0.5rem;
+            margin-bottom: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e2e8f0;
+        }
+
+        .analyzer button {
+            padding: 0.5rem 1rem;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #22c55e;
+            width: 0%;
+            transition: width 0.1s;
+        }
+
+        .report {
+            display: none;
+            text-align: left;
+        }
+
+        .risk-meter {
+            width: 200px;
+            height: 100px;
+            margin: 0 auto 1rem;
+            background: conic-gradient(#ff0000 0% 20%, #ffff00 20% 60%, #00ff00 60% 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: relative;
+        }
+
+        .risk-needle {
+            position: absolute;
+            width: 2px;
+            height: 80px;
+            background: #000;
+            top: 10px;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(0deg);
+        }
+
+        .swot {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .swot-item {
+            padding: 0.5rem;
+            border-radius: 8px;
+        }
+
+        .swot-item.strengths { background: rgba(34, 197, 94, 0.2); }
+        .swot-item.weaknesses { background: rgba(239, 68, 68, 0.2); }
+        .swot-item.opportunities { background: rgba(59, 130, 246, 0.2); }
+        .swot-item.threats { background: rgba(245, 158, 11, 0.2); }
+
+        .actions {
+            margin-bottom: 1rem;
+        }
+
+        .actions ol {
+            padding-left: 1.5rem;
+        }
+
+        .download-btn {
+            padding: 0.5rem 1rem;
+            background: #22c55e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        /* Entrepreneur's Trap */
+        .traps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .trap-card {
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .trap-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .trap-fix {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(34, 197, 94, 0.2);
+            border-radius: 8px;
+        }
+
+        /* UAE Vision */
+        .vision {
+            text-align: center;
+        }
+
+        /* Resource Hub */
+        .resources {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+        }
+
+        .resource-item {
+            text-align: center;
+        }
+
+        .resource-item img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 50%;
+            margin-bottom: 1rem;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(34, 197, 94, 0.2);
+            padding: 1rem 2rem;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            header {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .chatbot {
+                height: 300px;
+            }
+
+            .swot {
+                grid-template-columns: 1fr;
+            }
+
+            .traps {
+                grid-template-columns: 1fr;
+            }
+
+            .resources {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="logo">Future Entrepreneur AI</div>
+        <div class="toggle-container">
+            <span class="toggle-label" id="toggle-label">English</span>
+            <div class="toggle-switch" id="language-toggle">
+                <div class="toggle-slider"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Chatbot Section -->
+        <div class="card">
+            <h2 id="chat-title">Smart AI Knowledge Base</h2>
+            <div class="chatbot">
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message bot">Hello! I'm your AI assistant. Ask me about Materials, Licenses, or Marketing in the UAE.</div>
+                </div>
+                <div class="chat-input">
+                    <input type="text" id="chat-input" placeholder="Type your question..." />
+                    <button id="send-btn">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Analyzer Section -->
+        <div class="card analyzer">
+            <h2 id="analyzer-title">AI Business Analyzer</h2>
+            <input type="text" id="business-idea" placeholder="Enter your business idea..." />
+            <button id="analyze-btn">Analyze Idea</button>
+            <div class="progress-bar" id="progress-bar">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+            <div class="report" id="report">
+                <h3>Deep Market Scan Report</h3>
+                <div class="risk-meter">
+                    <div class="risk-needle" id="risk-needle"></div>
+                </div>
+                <p>Risk Level: <span id="risk-level">Medium</span></p>
+                <div class="swot">
+                    <div class="swot-item strengths">
+                        <h4>Strengths</h4>
+                        <ul id="strengths-list">
+                            <li>Strong market demand</li>
+                            <li>Innovative product</li>
+                        </ul>
+                    </div>
+                    <div class="swot-item weaknesses">
+                        <h4>Weaknesses</h4>
+                        <ul id="weaknesses-list">
+                            <li>Limited initial capital</li>
+                            <li>Competition</li>
+                        </ul>
+                    </div>
+                    <div class="swot-item opportunities">
+                        <h4>Opportunities</h4>
+                        <ul id="opportunities-list">
+                            <li>Growing UAE market</li>
+                            <li>Digital transformation</li>
+                        </ul>
+                    </div>
+                    <div class="swot-item threats">
+                        <h4>Threats</h4>
+                        <ul id="threats-list">
+                            <li>Economic fluctuations</li>
+                            <li>Regulatory changes</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="actions">
+                    <h4>3 Actionable Steps</h4>
+                    <ol id="actions-list">
+                        <li>Conduct market research</li>
+                        <li>Secure funding</li>
+                        <li>Build a prototype</li>
+                    </ol>
+                </div>
+                <button class="download-btn" id="download-btn">Download/Print Report</button>
+            </div>
+        </div>
+
+        <!-- Entrepreneur's Trap Section -->
+        <div class="card">
+            <h2 id="traps-title">Entrepreneur's Trap (Common Mistakes)</h2>
+            <div class="traps">
+                <div class="trap-card card">
+                    <h3>Cash-flow Mismanagement</h3>
+                    <p>Many startups fail due to poor cash flow handling.</p>
+                    <div class="trap-fix">
+                        <p><strong>AI Fix:</strong> Implement automated invoicing and expense tracking. Use tools like QuickBooks or Xero for real-time monitoring.</p>
+                    </div>
+                </div>
+                <div class="trap-card card">
+                    <h3>Ignoring Market Research</h3>
+                    <p>Launching without understanding customer needs.</p>
+                    <div class="trap-fix">
+                        <p><strong>AI Fix:</strong> Use surveys and analytics tools. Conduct A/B testing on landing pages to validate ideas.</p>
+                    </div>
+                </div>
+                <div class="trap-card card">
+                    <h3>Overexpansion</h3>
+                    <p>Growing too fast without sustainable resources.</p>
+                    <div class="trap-fix">
+                        <p><strong>AI Fix:</strong> Set clear KPIs and use predictive analytics to forecast growth. Scale gradually based on data.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- UAE Vision 2031 Section -->
+        <div class="card vision">
+            <h2 id="vision-title">UAE Vision 2031</h2>
+            <p>This AI tool supports the UAE's goal of becoming a global hub for the digital economy by empowering entrepreneurs with data-driven insights, fostering innovation, and facilitating seamless business operations in line with the UAE's strategic vision for sustainable economic growth.</p>
+        </div>
+
+        <!-- Resource Hub Section -->
+        <div class="card">
+            <h2 id="resources-title">Resource Hub (B2B Directory)</h2>
+            <div class="resources">
+                <div class="resource-item">
+                    <img src="https://via.placeholder.com/100?text=e%26" alt="e&">
+                    <h3>e& (Etisalat)</h3>
+                    <p>Telecommunications and digital services provider.</p>
+                </div>
+                <div class="resource-item">
+                    <img src="https://via.placeholder.com/100?text=Du" alt="Du">
+                    <h3>Du</h3>
+                    <p>Mobile and internet services in the UAE.</p>
+                </div>
+                <div class="resource-item">
+                    <img src="https://via.placeholder.com/100?text=Aramex" alt="Aramex">
+                    <h3>Aramex</h3>
+                    <p>Logistics and shipping solutions.</p>
+                </div>
+                <div class="resource-item">
+                    <img src="https://via.placeholder.com/100?text=Ajman+Free+Zone" alt="Ajman Free Zone">
+                    <h3>Ajman Free Zone</h3>
+                    <p>Business setup and licensing in Ajman.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Competition Credits | © 2026 Future Entrepreneur AI | Developed by Hazem Maree Ibrahim (حازم مرعي إبراهيم) | School: Manar Al Iman Private School (مدرسة منار الإيمان الخاصة)</p>
+    </footer>
+
+    <script>
+        // Language Toggle
+        const toggle = document.getElementById('language-toggle');
+        const label = document.getElementById('toggle-label');
+        const body = document.body;
+        let isArabic = false;
+
+        toggle.addEventListener('click', () => {
+            isArabic = !isArabic;
+            toggle.classList.toggle('active');
+            body.classList.toggle('arabic');
+            label.textContent = isArabic ? 'العربية' : 'English';
+            updateTranslations();
+        });
+
+        function updateTranslations() {
+            const translations = {
+                'chat-title': { en: 'Smart AI Knowledge Base', ar: 'قاعدة المعرفة الذكية بالذكاء الاصطناعي' },
+                'analyzer-title': { en: 'AI Business Analyzer', ar: 'محلل الأعمال بالذكاء الاصطناعي' },
+                'traps-title': { en: 'Entrepreneur\'s Trap (Common Mistakes)', ar: 'فخ الريادي (الأخطاء الشائعة)' },
+                'vision-title': { en: 'UAE Vision 2031', ar: 'رؤية الإمارات 2031' },
+                'resources-title': { en: 'Resource Hub (B2B Directory)', ar: 'مركز الموارد (دليل B2B)' }
+            };
+
+            Object.keys(translations).forEach(id => {
+                const element = document.getElementById(id);
+                element.textContent = isArabic ? translations[id].ar : translations[id].en;
+            });
+
+            // Update placeholders and other text
+            document.getElementById('chat-input').placeholder = isArabic ? 'اكتب سؤالك...' : 'Type your question...';
+            document.getElementById('business-idea').placeholder = isArabic ? 'أدخل فكرة عملك...' : 'Enter your business idea...';
+            document.getElementById('send-btn').textContent = isArabic ? 'إرسال' : 'Send';
+            document.getElementById('analyze-btn').textContent = isArabic ? 'تحليل الفكرة' : 'Analyze Idea';
+            document.getElementById('download-btn').textContent = isArabic ? 'تحميل/طباعة التقرير' : 'Download/Print Report';
+        }
+
+        // Chatbot Logic
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendBtn = document.getElementById('send-btn');
+
+        const responses = {
+            en: {
+                materials: 'For materials, consider suppliers like Ajman Free Zone (starting at 5,000 AED) or Dubai Investments (around 10,000 AED for bulk orders).',
+                license: 'UAE trade licenses: Freelance (7,000 AED) for small businesses, E-trader (15,000-20,000 AED) for online ventures.',
+                marketing: 'Local marketing strategies: Social media ads (budget 2,000-5,000 AED/month), Influencer marketing (5,000-10,000 AED/campaign).'
+            },
+            ar: {
+                materials: 'للمواد، فكر في الموردين مثل منطقة عجمان الحرة (تبدأ من 5,000 درهم) أو استثمارات دبي (حوالي 10,000 درهم للطلبات الكبيرة).',
+                license: 'تراخيص التجارة في الإمارات: حر (7,000 درهم) للأعمال الصغيرة، تاجر إلكتروني (15,000-20,000 درهم) للمشاريع عبر الإنترنت.',
+                marketing: 'استراتيجيات التسويق المحلية: إعلانات وسائل التواصل الاجتماعي (ميزانية 2,000-5,000 درهم/شهر)، تسويق المؤثرين (5,000-10,000 درهم/حملة).'
+            }
+        };
+
+        function addMessage(text, sender) {
+            const message = document.createElement('div');
+            message.className = `message ${sender}`;
+            message.textContent = text;
+            chatMessages.appendChild(message);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function getResponse(message) {
+            const lowerMsg = message.toLowerCase();
+            const lang = isArabic ? 'ar' : 'en';
+            if (lowerMsg.includes('materials') || lowerMsg.includes('موارد')) {
+                return responses[lang].materials;
+            } else if (lowerMsg.includes('license') || lowerMsg.includes('تراخيص')) {
+                return responses[lang].license;
+            } else if (lowerMsg.includes('marketing') || lowerMsg.includes('تسويق')) {
+                return responses[lang].marketing;
+            } else {
+                return lang === 'ar' ? 'عذراً، أنا متخصص في المواد، التراخيص، والتسويق في الإمارات.' : 'Sorry, I specialize in materials, licenses, and marketing in the UAE.';
+            }
+        }
+
+        sendBtn.addEventListener('click', () => {
+            const message = chatInput.value.trim();
+            if (message) {
+                addMessage(message, 'user');
+                const response = getResponse(message);
+                setTimeout(() => addMessage(response, 'bot'), 500);
+                chatInput.value = '';
+            }
+        });
+
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendBtn.click();
+        });
+
+        // AI Analyzer
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const progressFill = document.getElementById('progress-fill');
+        const report = document.getElementById('report');
+        const riskNeedle = document.getElementById('risk-needle');
+        const downloadBtn = document.getElementById('download-btn');
+
+        analyzeBtn.addEventListener('click', () => {
+            const idea = document.getElementById('business-idea').value.trim();
+            if (!idea) return;
+
+            progressBar.style.display = 'block';
+            report.style.display = 'none';
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += 10;
+                progressFill.style.width = progress + '%';
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    progressBar.style.display = 'none';
+                    report.style.display = 'block';
+                    // Simulate random risk level
+                    const risk = Math.random() * 180 - 90; // -90 to 90 degrees
+                    riskNeedle.style.transform = `translateX(-50%) rotate(${risk}deg)`;
+                    document.getElementById('risk-level').textContent = risk > 30 ? 'High' : risk < -30 ? 'Low' : 'Medium';
+                }
+            }, 200);
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            window.print();
+        });
+
+        // Trap Cards Interaction
+        const trapCards = document.querySelectorAll('.trap-card');
+        trapCards.forEach(card => {
+            card.addEventListener('click', () => {
+                const fix = card.querySelector('.trap-fix');
+                fix.style.display = fix.style.display === 'block' ? 'none' : 'block';
+            });
+        });
+    </script>
+</body>
+</html>
